@@ -107,11 +107,11 @@ The archive is corrupt or the I/O failed mid-extract. Extraction lines printed b
 
 ### What is the license?
 
-MIT. The frozen reference sources it ports from (ZArchive, libzstd, zeekstd, ZarManager) are used as specification/oracle only; see [LICENSE](https://github.com/drpetersonfernandes/ZARSharp/blob/master/LICENSE).
+MIT. The frozen reference sources it ports from (ZArchive, libzstd, zeekstd, ZarManager) are used as specification/oracle only; see [LICENSE](https://github.com/purelogiccode/ZARSharp/blob/master/LICENSE).
 
 ### How do I contribute?
 
-Open an issue or PR on the [issue tracker](https://github.com/drpetersonfernandes/ZARSharp/issues). If you touch compression logic, keep byte parity: the parity tests and goldens in `ZARSharp.Tests/Goldens/` must stay green, and CI holds the line with no native toolchain installed.
+Open an issue or PR on the [issue tracker](https://github.com/purelogiccode/ZARSharp/issues). If you touch compression logic, keep byte parity: the parity tests and goldens in `ZARSharp.Tests/Goldens/` must stay green, and CI holds the line with no native toolchain installed.
 
 ### How are versions managed?
 

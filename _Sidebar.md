@@ -19,6 +19,6 @@
 - [[FAQ]]
 
 **Links**
-- [Repository](https://github.com/drpetersonfernandes/ZARSharp)
+- [Repository](https://github.com/purelogiccode/ZARSharp)
 - [NuGet: ZARSharp](https://www.nuget.org/packages/ZARSharp)
 - [NuGet: ZARSharp.Cli](https://www.nuget.org/packages/ZARSharp.Cli)
