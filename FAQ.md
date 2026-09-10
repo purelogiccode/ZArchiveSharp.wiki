@@ -56,7 +56,7 @@ Yes. The two write different flavors (zeekstd sets the frame content-checksum fl
 | Small archives, time budget exists | 12–15 |
 | Archival, size over everything | 19–22 |
 
-See [[Zstd-Compression#level-selection-guidelines|Zstd Compression]].
+See [Zstd Compression](https://github.com/purelogiccode/ZARSharp/wiki/Zstd-Compression#level-selection-guidelines).
 
 ### How do I make archives reproducible?
 

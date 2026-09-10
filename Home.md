@@ -59,10 +59,10 @@ This is verified by over 3800 tests including parity validation against native t
 
 | Topic | Description |
 |-------|-------------|
-| [[Getting-Started#installation\|Installation]] | How to install ZARSharp |
-| [[Getting-Started#packing-a-directory\|Pack a Directory]] | Create your first archive |
-| [[Getting-Started#extracting-an-archive\|Extract an Archive]] | Extract archive contents |
-| [[CLI-Reference#usage\|CLI Usage]] | Command-line tool reference |
-| [[Zstd-Compression#compression-levels\|Compression Levels]] | Choosing the right level |
-| [[Pipeline#basic-usage\|Pipeline API]] | Batch operations |
-| [[API-Reference#error-handling\|Error Handling]] | Exception types and handling |
+| [Installation](https://github.com/purelogiccode/ZARSharp/wiki/Getting-Started#installation) | How to install ZARSharp |
+| [Pack a Directory](https://github.com/purelogiccode/ZARSharp/wiki/Getting-Started#packing-a-directory) | Create your first archive |
+| [Extract an Archive](https://github.com/purelogiccode/ZARSharp/wiki/Getting-Started#extracting-an-archive) | Extract archive contents |
+| [CLI Usage](https://github.com/purelogiccode/ZARSharp/wiki/CLI-Reference#usage) | Command-line tool reference |
+| [Compression Levels](https://github.com/purelogiccode/ZARSharp/wiki/Zstd-Compression#compression-levels) | Choosing the right level |
+| [Pipeline API](https://github.com/purelogiccode/ZARSharp/wiki/Pipeline#basic-usage) | Batch operations |
+| [Error Handling](https://github.com/purelogiccode/ZARSharp/wiki/API-Reference#error-handling) | Exception types and handling |
