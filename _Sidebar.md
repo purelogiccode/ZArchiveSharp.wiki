@@ -1,4 +1,4 @@
-**ZARSharp**
+**ZArchiveSharp**
 
 **Getting Started**
 - [[Home]]
@@ -19,6 +19,6 @@
 - [[FAQ]]
 
 **Links**
-- [Repository](https://github.com/purelogiccode/ZARSharp)
-- [NuGet: ZARSharp](https://www.nuget.org/packages/ZARSharp)
-- [NuGet: ZARSharp.Cli](https://www.nuget.org/packages/ZARSharp.Cli)
+- [Repository](https://github.com/purelogiccode/ZArchiveSharp)
+- [NuGet: ZArchiveSharp](https://www.nuget.org/packages/ZArchiveSharp)
+- [NuGet: ZArchiveSharp.Cli](https://www.nuget.org/packages/ZArchiveSharp.Cli)

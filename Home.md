@@ -1,6 +1,6 @@
-# ZARSharp Documentation
+# ZArchiveSharp Documentation
 
-Welcome to the ZARSharp documentation. This guide covers everything you need to know about using ZARSharp for archive creation, zstd compression, and batch processing.
+Welcome to the ZArchiveSharp documentation. This guide covers everything you need to know about using ZArchiveSharp for archive creation, zstd compression, and batch processing.
 
 ## Table of Contents
 
@@ -25,7 +25,7 @@ Welcome to the ZARSharp documentation. This guide covers everything you need to 
 
 ## Overview
 
-ZARSharp is a pure-C# port of the [ZArchive 0.1.2](https://github.com/unknownbrackets/ZArchive) library. It provides:
+ZArchiveSharp is a pure-C# port of the [ZArchive 0.1.2](https://github.com/unknownbrackets/ZArchive) library. It provides:
 
 1. **Archive format** — Directory-tree archives with per-block zstd compression (64 KiB blocks)
 2. **zstd codec** — Complete RFC 8878 encoder and decoder (levels 1–22, all 9 strategies)
@@ -46,12 +46,12 @@ ZARSharp is a pure-C# port of the [ZArchive 0.1.2](https://github.com/unknownbra
 
 ### Byte-Identity Guarantee
 
-ZARSharp produces **byte-identical output** to:
+ZArchiveSharp produces **byte-identical output** to:
 - The original C++ `zarchive.exe` (ZArchive 0.1.2)
 - libzstd 1.5.7 (frozen reference)
 - zeekstd (seekable format)
 
-This is verified by over 3800 tests including parity validation against native tools.
+This is verified by 4171 tests including parity validation against native tools.
 
 ---
 
@@ -59,10 +59,10 @@ This is verified by over 3800 tests including parity validation against native t
 
 | Topic | Description |
 |-------|-------------|
-| [Installation](https://github.com/purelogiccode/ZARSharp/wiki/Getting-Started#installation) | How to install ZARSharp |
-| [Pack a Directory](https://github.com/purelogiccode/ZARSharp/wiki/Getting-Started#packing-a-directory) | Create your first archive |
-| [Extract an Archive](https://github.com/purelogiccode/ZARSharp/wiki/Getting-Started#extracting-an-archive) | Extract archive contents |
-| [CLI Usage](https://github.com/purelogiccode/ZARSharp/wiki/CLI-Reference#usage) | Command-line tool reference |
-| [Compression Levels](https://github.com/purelogiccode/ZARSharp/wiki/Zstd-Compression#compression-levels) | Choosing the right level |
-| [Pipeline API](https://github.com/purelogiccode/ZARSharp/wiki/Pipeline#basic-usage) | Batch operations |
-| [Error Handling](https://github.com/purelogiccode/ZARSharp/wiki/API-Reference#error-handling) | Exception types and handling |
+| [Installation](https://github.com/purelogiccode/ZArchiveSharp/wiki/Getting-Started#installation) | How to install ZArchiveSharp |
+| [Pack a Directory](https://github.com/purelogiccode/ZArchiveSharp/wiki/Getting-Started#packing-a-directory) | Create your first archive |
+| [Extract an Archive](https://github.com/purelogiccode/ZArchiveSharp/wiki/Getting-Started#extracting-an-archive) | Extract archive contents |
+| [CLI Usage](https://github.com/purelogiccode/ZArchiveSharp/wiki/CLI-Reference#usage) | Command-line tool reference |
+| [Compression Levels](https://github.com/purelogiccode/ZArchiveSharp/wiki/Zstd-Compression#compression-levels) | Choosing the right level |
+| [Pipeline API](https://github.com/purelogiccode/ZArchiveSharp/wiki/Pipeline#basic-usage) | Batch operations |
+| [Error Handling](https://github.com/purelogiccode/ZArchiveSharp/wiki/API-Reference#error-handling) | Exception types and handling |

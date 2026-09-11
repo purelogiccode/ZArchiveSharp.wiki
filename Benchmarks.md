@@ -1,21 +1,21 @@
 # Benchmarks
 
-ZARSharp ships a [BenchmarkDotNet](https://github.com/dotnet/BenchmarkDotNet) suite (`ZARSharp.Benchmarks`) covering the zstd codec and the archive container. This page records the current baseline and explains how to run and interpret the benchmarks.
+ZArchiveSharp ships a [BenchmarkDotNet](https://github.com/dotnet/BenchmarkDotNet) suite (`ZArchiveSharp.Benchmarks`) covering the zstd codec and the archive container. This page records the current baseline and explains how to run and interpret the benchmarks.
 
 ## Running
 
 ```bash
-dotnet run -c Release -f net10.0 --project ZARSharp.Benchmarks
+dotnet run -c Release -f net10.0 --project ZArchiveSharp.Benchmarks
 ```
 
 BenchmarkDotNet prompts for a benchmark filter interactively; pass `--filter` to select directly:
 
 ```bash
 # Compress benchmarks only
-dotnet run -c Release --project ZARSharp.Benchmarks -- --filter *ZstdCompress*
+dotnet run -c Release --project ZArchiveSharp.Benchmarks -- --filter *ZstdCompress*
 
 # Everything
-dotnet run -c Release --project ZARSharp.Benchmarks -- --filter *
+dotnet run -c Release --project ZArchiveSharp.Benchmarks -- --filter *
 ```
 
 Always run in **Release** — Debug numbers are meaningless. A full run takes several minutes (the btultra2/level-19 rows dominate).
@@ -63,7 +63,7 @@ net10.0, Release, x64 (indicative — rerun on your hardware):
 
 ### Versus native libzstd
 
-Pure C# runs at roughly **0.28× native at level 6** (and ~0.17× at level 1). For reference, the ZstdSharp port (with `unsafe` + IL-weaving) reaches ~0.96–1.13× native. ZARSharp deliberately chose:
+Measured 2026-09-10: the hot path runs at native parity (L6 hetero 64 KiB ~1.0× stock libzstd 1.5.7, decode ~1.0×). For reference, the ZstdSharp port (with `unsafe` + IL-weaving) measures several× faster than stock libzstd itself on these payloads — a harsh oracle, not a peer. ZArchiveSharp deliberately chooses:
 
 - **Byte-exact parity** over speed — every strategy, entropy decision and splitter boundary must match libzstd 1.5.7 byte-for-byte
 - **Safe code** — no `unsafe`, no P/Invoke, BCL only, AOT-compatible

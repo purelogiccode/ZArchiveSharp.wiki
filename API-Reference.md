@@ -1,15 +1,15 @@
 # API Reference
 
-Complete API documentation for ZARSharp. All types are in the `ZARSharp` namespace unless otherwise noted.
+Complete API documentation for ZArchiveSharp. All types are in the `ZArchiveSharp` namespace unless otherwise noted.
 
 ## Namespaces
 
 | Namespace | Contents |
 |-----------|----------|
-| `ZARSharp` | Archive reader/writer, format structures, tool |
-| `ZARSharp.Zstd` | zstd encoder/decoder, compression options |
-| `ZARSharp.Seekable` | Seekable zstd format (Foot + Head) |
-| `ZARSharp.Pipeline` | Pipeline engine, batch operations, progress |
+| `ZArchiveSharp` | Archive reader/writer, format structures, tool |
+| `ZArchiveSharp.Zstd` | zstd encoder/decoder, compression options |
+| `ZArchiveSharp.Seekable` | Seekable zstd format (Foot + Head) |
+| `ZArchiveSharp.Pipeline` | Pipeline engine, batch operations, progress |
 
 ---
 
@@ -305,7 +305,7 @@ public sealed class ZarRawCompressor : IZarBlockCompressor
 
 ---
 
-## ZstdCompressionOptions (ZARSharp.Zstd)
+## ZstdCompressionOptions (ZArchiveSharp.Zstd)
 
 Options for the zstd compressor.
 
@@ -326,7 +326,7 @@ Creates options for the specified level (1–22).
 
 ---
 
-## ZstdCompressor (ZARSharp.Zstd)
+## ZstdCompressor (ZArchiveSharp.Zstd)
 
 Pure-C# zstd encoder. Implements `IZarBlockCompressor`.
 
@@ -384,7 +384,7 @@ Decompresses a zstd frame.
 
 ---
 
-## ZstdStrategy (ZARSharp.Zstd)
+## ZstdStrategy (ZArchiveSharp.Zstd)
 
 Compression strategy selector. Maps to libzstd's `ZSTD_strategy`.
 
@@ -402,7 +402,7 @@ Compression strategy selector. Maps to libzstd's `ZSTD_strategy`.
 
 ---
 
-## SeekableWriter (ZARSharp.Seekable)
+## SeekableWriter (ZArchiveSharp.Seekable)
 
 Writes seekable zstd files with Foot/Head seek tables.
 
@@ -446,7 +446,7 @@ Returns just the seek table as a standalone Head frame.
 
 ---
 
-## SeekableReader (ZARSharp.Seekable)
+## SeekableReader (ZArchiveSharp.Seekable)
 
 Reads seekable zstd files.
 
@@ -494,10 +494,10 @@ Decompresses a byte range, decoding only the frames the range touches.
 
 | Exception | Namespace | When Thrown |
 |-----------|-----------|------------|
-| `ZarArchiveOpenException` | `ZARSharp.Pipeline` | Archive fails to open |
-| `ZarInputOpenException` | `ZARSharp.Pipeline` | Input file cannot be opened |
-| `ZarEntryCreateException` | `ZARSharp.Pipeline` | Archive entry creation fails |
-| `ZstdException` | `ZARSharp.Zstd` | zstd decompression error |
+| `ZarArchiveOpenException` | `ZArchiveSharp.Pipeline` | Archive fails to open |
+| `ZarInputOpenException` | `ZArchiveSharp.Pipeline` | Input file cannot be opened |
+| `ZarEntryCreateException` | `ZArchiveSharp.Pipeline` | Archive entry creation fails |
+| `ZstdException` | `ZArchiveSharp.Zstd` | zstd decompression error |
 | `IOException` | `System` | I/O errors |
 | `InvalidOperationException` | `System` | Invalid state (corrupt archive, etc.) |
 

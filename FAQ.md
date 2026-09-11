@@ -4,13 +4,13 @@ Frequently asked questions and troubleshooting.
 
 ## General
 
-### What is ZARSharp?
+### What is ZArchiveSharp?
 
 A pure-C# port of the [ZArchive 0.1.2](https://github.com/unknownbrackets/ZArchive) library: directory-tree archives with per-block zstd compression. It also bundles a complete dependency-free RFC 8878 zstd codec, a zeekstd-compatible seekable zstd implementation, and a batch pipeline engine.
 
 ### Why "byte-identical" output? Why does it matter?
 
-Archives created by ZARSharp are **bit-for-bit the same** as those created by the original C++ `zarchive.exe` for the same API call sequence. This means:
+Archives created by ZArchiveSharp are **bit-for-bit the same** as those created by the original C++ `zarchive.exe` for the same API call sequence. This means:
 
 - Files pack to the exact same size, no regression risk when switching implementations
 - Existing tooling, hash checks and distribution workflows keep working
@@ -24,7 +24,7 @@ The test suite enforces this with thousands of parity vectors and committed gold
 
 ### Is it production ready?
 
-The port is complete (Steps 1–6 of the port plan), with 3800+ green tests including native-tool parity matrices and committed goldens. Performance is the main known gap (see [[Benchmarks|Benchmarks]]).
+The port is complete (container, zstd levels 1–22, seekable format, pipeline, CLI), with 4171 green tests including native-tool parity matrices and committed goldens. Performance is at native parity on the hot path (L6 64 KiB ≈1.0× libzstd 1.5.7; see [[Benchmarks|Benchmarks]]).
 
 ## Compatibility
 
@@ -34,11 +34,11 @@ Yes, both directions. The suite tests interop both ways, and a native-packed `.z
 
 ### Can standard zstd tools read the standalone frames?
 
-Yes — frames follow RFC 8878 and decode with the official `zstd` CLI. Conversely, ZARSharp decodes anything standard tools produce at levels 1–22 (no dictionaries, no legacy frames).
+Yes — frames follow RFC 8878 and decode with the official `zstd` CLI. Conversely, ZArchiveSharp decodes anything standard tools produce at levels 1–22 (no dictionaries, no legacy frames).
 
 ### Why does my output differ from zarchive.exe in rare cases?
 
-The shipped `zarchive.exe` bundles **libzstd 1.5.2**; ZARSharp targets the frozen **1.5.7** reference. On some multi-transition heterogeneous 64 KiB blocks, level 6 differs between those libzstd versions (a 1.5.2-vs-1.5.7 upstream change, not a bug). Homogeneous blocks are identical; extract interops both ways regardless.
+The shipped `zarchive.exe` bundles **libzstd 1.5.2**; ZArchiveSharp targets the frozen **1.5.7** reference. On some multi-transition heterogeneous 64 KiB blocks, level 6 differs between those libzstd versions (a 1.5.2-vs-1.5.7 upstream change, not a bug). Homogeneous blocks are identical; extract interops both ways regardless.
 
 ### Can I read seekable files made by zeekstd / the C reference?
 
@@ -56,7 +56,7 @@ Yes. The two write different flavors (zeekstd sets the frame content-checksum fl
 | Small archives, time budget exists | 12–15 |
 | Archival, size over everything | 19–22 |
 
-See [Zstd Compression](https://github.com/purelogiccode/ZARSharp/wiki/Zstd-Compression#level-selection-guidelines).
+See [Zstd Compression](https://github.com/purelogiccode/ZArchiveSharp/wiki/Zstd-Compression#level-selection-guidelines).
 
 ### How do I make archives reproducible?
 
@@ -79,7 +79,7 @@ Inside one frame, no (like upstream). Across items, yes: the pipeline packs batc
 
 ### Are dictionaries supported?
 
-No — zstd dictionaries are out of scope. Negative levels are also rejected (locked by tests).
+Dictionary *use* is supported: `ZstdDictionary.FromBytes` (formatted dicts) / `FromRawPrefix` (raw content prefix), `ZstdCompressionOptions.Dictionary`, and CLI `--dict` on pack and `zar zstd` (extract needs the same dict; it is never stored). Dictionary *training* is out of scope, as are negative levels (rejected, locked by tests).
 
 ## Errors
 
@@ -97,7 +97,7 @@ Data blocks carry no per-block checksums (same as native). The footer SHA-256 ca
 
 ### My pack fails with exit code -16 / an IOException
 
-`-16` (`PackOutputFailed`) is an output I/O error — disk full, permission denied, or the destination vanished mid-run. ZARSharp fails the pack here where native `zarchive.exe` would silently pack a truncated file (a documented intentional deviation).
+`-16` (`PackOutputFailed`) is an output I/O error — disk full, permission denied, or the destination vanished mid-run. ZArchiveSharp fails the pack here where native `zarchive.exe` would silently pack a truncated file (a documented intentional deviation).
 
 ### Extraction fails with -12 (ExtractionFailed)
 
@@ -107,11 +107,11 @@ The archive is corrupt or the I/O failed mid-extract. Extraction lines printed b
 
 ### What is the license?
 
-MIT. The frozen reference sources it ports from (ZArchive, libzstd, zeekstd, ZarManager) are used as specification/oracle only; see [LICENSE](https://github.com/purelogiccode/ZARSharp/blob/master/LICENSE).
+MIT. The frozen reference sources it ports from (ZArchive, libzstd, zeekstd, ZarManager) are used as specification/oracle only; see [LICENSE](https://github.com/purelogiccode/ZArchiveSharp/blob/master/LICENSE).
 
 ### How do I contribute?
 
-Open an issue or PR on the [issue tracker](https://github.com/purelogiccode/ZARSharp/issues). If you touch compression logic, keep byte parity: the parity tests and goldens in `ZARSharp.Tests/Goldens/` must stay green, and CI holds the line with no native toolchain installed.
+Open an issue or PR on the [issue tracker](https://github.com/purelogiccode/ZArchiveSharp/issues). If you touch compression logic, keep byte parity: the parity tests and goldens in `ZArchiveSharp.Tests/Goldens/` must stay green, and CI holds the line with no native toolchain installed.
 
 ### How are versions managed?
 

@@ -5,7 +5,7 @@ The `zar` command-line tool provides pack, extract, convert, and batch operation
 ## Installation
 
 ```bash
-dotnet tool install -g ZARSharp.Cli
+dotnet tool install -g ZArchiveSharp.Cli
 ```
 
 ## Usage
@@ -228,7 +228,7 @@ Note: Extract entry lines include a leading `/` (the native quirk) and use OS-na
 
 ## Differences from `zarchive.exe`
 
-ZARSharp's CLI is intentionally compatible but has three documented deviations where native behavior is a bug:
+ZArchiveSharp's CLI is intentionally compatible but has three documented deviations where native behavior is a bug:
 
 1. **Unopenable extract output** — Throws an exception (native writes into the dead stream)
 2. **Mid-file read errors** — Fails the pack with `-16` (native silently truncates)
