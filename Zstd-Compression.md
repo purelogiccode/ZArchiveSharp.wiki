@@ -55,13 +55,21 @@ using ZArchiveSharp.Zstd;
 // Array-based with a size cap (required — protects against zip bombs)
 byte[] data = ZstdCompressor.DecompressFrame(frame, maxSize: expectedSize);
 
-// Decoder options (defaults: 512 MiB window, 512 MiB frame content)
+// Decoder options (defaults: 512 MiB window, 512 MiB frame content,
+// 1 GiB total output across all frames of one Decompress call)
 var options = new ZstdDecoderOptions
 {
     MaxWindowSize = 512 * 1024 * 1024,
     MaxFrameContentSize = 512 * 1024 * 1024,
+    MaxTotalOutputSize = 1UL * 1024 * 1024 * 1024, // ulong.MaxValue disables
 };
 ```
+
+`ZstdDecompressor.Decompress`/`DecompressExact` also validate their
+`src`/`dst`/`options` arguments and both ranges up front
+(`ArgumentOutOfRangeException`), and `ZstdCompressor.DecompressFrame`
+enforces its `maxSize` during decode rather than after materializing the
+output.
 
 The decoder handles:
 - Standard frames (magic `0xFD2FB528`)
@@ -144,7 +152,7 @@ Frames ZArchiveSharp produces decode with:
 - The official `zstd` CLI
 - Any RFC 8878-conformant decoder
 
-And ZArchiveSharp decodes anything standard tools produce (levels 1–22, no dictionaries, no legacy frames).
+And ZArchiveSharp decodes anything standard tools produce (levels 1–22, with or without dictionaries, no legacy frames).
 
 ### Verification
 
@@ -158,11 +166,27 @@ The test suite proves byte-identity:
 
 1. **zarchive.exe bundles libzstd 1.5.2** — its level 6 differs from 1.5.7 on some multi-transition heterogeneous 64 KiB blocks. ZArchiveSharp follows the frozen 1.5.7 reference. Homogeneous blocks and single-transition blocks are identical; extract interops both ways regardless.
 
-2. **No dictionaries** — zstd dictionary training/usage is out of scope.
+2. **Dictionary use only, no training** — `ZstdDictionary.FromBytes`
+   (auto-detects formatted vs raw prefix) and `FromRawPrefix` supply history
+   (+ initial tables for formatted dicts) to the compressor
+   (`ZstdCompressionOptions.Dictionary`), the decompressor
+   (`ZstdDecompressor.Decompress(..., dict)`), and both stream wrappers.
+   A supplied dictionary is always active per frame; frames carrying a
+   dictionary ID require an ID match. Dictionary content counts toward
+   `ZstdDecoderOptions.MaxWindowSize`. Training (`COVER`/`DictBuilder`),
+   LDM, and multithreading stay out. Dict frames decode in stock `zstd -D`
+   (verified against libzstd 1.5.7 goldens); byte-identity with `zstd -D`
+   output is a goal, not a guarantee.
 
-3. **No multi-threaded compression** (`zstdmt`) inside one frame — use the pipeline's batch parallelism instead (archives/frames compress independently).
+3. **No multi-threaded compression** (`zstdmt`) inside one frame — each
+   64 KiB `.zar` block is an independent frame, so the pipeline
+   parallelizes *across blocks* (byte-identical) instead.
 
-4. **No streaming encode API** — compression is single-shot per frame/block. The seekable writer builds on this with independent frames.
+4. **Stream wrappers buffer, then emit** — `ZstdCompressionStream` buffers input
+   and emits one unknown-size-header frame at `Dispose()` (byte-identical to a
+   single-shot encode of the same bytes); `Flush()` emits the 6-byte header
+   early. `ZstdDecompressionStream` decodes incrementally with the
+   `ZstdDecoderOptions` caps enforced. Neither type seeks.
 
 ## Performance Notes
 
@@ -175,4 +199,4 @@ Current baseline (net10.0, Release — see [[Benchmarks|Benchmarks]]):
 | Level 19 compress | ~38 MB/s |
 | Decode | ~860 MB/s |
 
-Measured hot-path speed is at native parity (L6 64 KiB ≈1.0× libzstd 1.5.7, decode ≈1.0× — see [[Benchmarks]]). The standing trade-off is byte-exact parity and safe (no `unsafe`) code over squeezing the last microseconds; the tracked levers are ArrayPool rental of the per-frame bound-size buffer and span-specializing the hot match-finder loop.
+Measured hot-path speed is at native parity (L6 64 KiB ≈1.0× libzstd 1.5.7, decode ≈1.0× — see [[Benchmarks|Benchmarks]]). The standing trade-off is byte-exact parity and safe (no `unsafe`) code over squeezing the last microseconds; v1.1.0 pools the codec scratch (match tables, frame copies, sequence stores) and the remaining tracked lever is span-specializing the hot match-finder loop.

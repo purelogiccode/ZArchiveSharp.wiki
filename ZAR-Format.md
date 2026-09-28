@@ -1,6 +1,6 @@
 # ZAR Format Specification
 
-The `.zar` format is ZArchive 0.1.2 by Exzap ([unknownbrackets/ZArchive](https://github.com/unknownbrackets/ZArchive)). This page documents the on-disk layout as implemented by ZArchiveSharp, which is byte-identical to the reference implementation.
+The `.zar` format is ZArchive 0.1.2 by Exzap ([Exzap/ZArchive](https://github.com/Exzap/ZArchive)). This page documents the on-disk layout as implemented by ZArchiveSharp, which is byte-identical to the reference implementation.
 
 ## Overview
 
@@ -83,6 +83,8 @@ Names longer than `0x7FFF` characters are truncated on **characters** before enc
 
 Windows-1252 decoding maps `0x80–0x9F` through the CP1252 high table (undefined slots map to C1 controls); characters with no representation encode to `?` (`0x3F`).
 
+Name order is pack order (first appearance) by default; `ZArchiveWriter` accepts a pre-seeded order (`ZarPipelineOptions.NameOrder`) so callers that walk a source tree in discovery order can emit the table in that order instead.
+
 ## File Tree
 
 A flat array of 16-byte entries, serialized in preorder:
@@ -145,15 +147,23 @@ The SHA-256 covers **every output byte written before the footer**, then the foo
 
 - Separators: both `/` and `\` accepted on input; stored paths use `/`
 - Lookup is **case-insensitive** (ASCII A–Z folding only)
-- Name deduplication in the writer's table is **case-sensitive** (ordinal)
+- Name deduplication is by **Windows-1252 bytes** (v1.2.0): writer names are
+  truncated to 0x7FFF chars and encoded before identity/sort decisions, so
+  names that differ only in characters CP1252 cannot represent collapse to
+  one node exactly like the C++ tool; the file-tree sort uses the same byte
+  comparator as the native reader
 - Sort order mirrors the C++ comparator exactly, including its reversed-mismatch quirk (`(byte)c2 - (byte)c1`) and "shorter string sorts after its prefix"
 
 ## Reader Behavior
 
-- `TryOpen` returns `null` on **any** validation failure — it never throws (mirrors the C++ open chain)
-- A **4 MiB LRU cache** (64 × 64 KiB blocks) holds decompressed blocks
-- Reads are thread-safe (single lock, like the C++ mutex)
+- `TryOpen` returns `null` on **any** validation failure — it never throws (mirrors the C++ open chain); with `leaveOpen: false` (the default), a failed `TryOpen(Stream)` also disposes the stream, so ownership only transfers on success. The `out ZArchiveOpenFailure` overloads report the specific reason (`BadMagic`, `LengthMismatch`, `SectionOutOfRange`, …)
+- A **4 MiB LRU cache** (64 × 64 KiB blocks, configurable via `ZArchiveReaderOptions.CacheBlockCount`) holds decompressed blocks
+- Reads are thread-safe: cache bookkeeping and copies take the lock, while block decompression runs outside it, so distinct blocks decode in parallel
+- Directory enumeration can return child node handles (`TryGetDirEntry`) and canonical names (`TryGetNodeName`), and `GetDirEntryCount` clamps crafted counts to the file-tree bounds
+- `OpenRead`/`TryOpenRead` expose a seekable per-entry stream over the block cache
 - Data blocks carry no per-block checksums (same as native): flipped bytes may decode to different content instead of throwing. Truncations always fail the open.
+- Crafted tables are bounds-checked without wrapping (`OffsetInfo.IsWithinValidRange`, child ranges, directory indices); a block fault mid-read returns a short read instead of looking like EOF, and extraction rejects a crafted directory child range that runs past the file tree instead of silently skipping entries
+- Extraction treats entry names as untrusted: traversal, rooted, drive-qualified, and reserved device names are refused, and the resolved path must stay under the destination root (see [Pipeline](https://github.com/purelogiccode/ZArchiveSharp/wiki/Pipeline#extraction-safety))
 
 ## Limits
 

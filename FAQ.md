@@ -6,7 +6,7 @@ Frequently asked questions and troubleshooting.
 
 ### What is ZArchiveSharp?
 
-A pure-C# port of the [ZArchive 0.1.2](https://github.com/unknownbrackets/ZArchive) library: directory-tree archives with per-block zstd compression. It also bundles a complete dependency-free RFC 8878 zstd codec, a zeekstd-compatible seekable zstd implementation, and a batch pipeline engine.
+A pure-C# port of the [ZArchive 0.1.2](https://github.com/Exzap/ZArchive) library: directory-tree archives with per-block zstd compression. It also bundles a complete dependency-free RFC 8878 zstd codec, a zeekstd-compatible seekable zstd implementation, and a batch pipeline engine.
 
 ### Why "byte-identical" output? Why does it matter?
 
@@ -24,7 +24,7 @@ The test suite enforces this with thousands of parity vectors and committed gold
 
 ### Is it production ready?
 
-The port is complete (container, zstd levels 1–22, seekable format, pipeline, CLI), with 4171 green tests including native-tool parity matrices and committed goldens. Performance is at native parity on the hot path (L6 64 KiB ≈1.0× libzstd 1.5.7; see [[Benchmarks|Benchmarks]]).
+The port is complete (container, zstd levels 1–22, seekable format, pipeline, CLI), with 4292 library tests plus 43 CLI battle tests green, including native-tool parity matrices and committed goldens. Performance is at native parity on the hot path (L6 64 KiB ≈1.0× libzstd 1.5.7; see [[Benchmarks|Benchmarks]]).
 
 ## Compatibility
 
@@ -75,21 +75,49 @@ Plug a block compressor into `IZarBlockCompressor` (e.g. a native interop adapte
 
 ### Does it support multi-threaded compression?
 
-Inside one frame, no (like upstream). Across items, yes: the pipeline packs batches in parallel (`MaxDegreeOfParallelism`). Each 64 KiB block is an independent frame, so batch parallelism scales cleanly.
+Inside one zstd frame, no (like upstream — no `zstdmt`). Across 64 KiB
+blocks, yes: each block is an independent frame, so a single
+pack/extract fans blocks across workers (`MaxDegreeOfParallelism`,
+capped by CPU count, byte-identical), and batches parallelize across
+items on top of that.
 
 ### Are dictionaries supported?
 
 Dictionary *use* is supported: `ZstdDictionary.FromBytes` (formatted dicts) / `FromRawPrefix` (raw content prefix), `ZstdCompressionOptions.Dictionary`, and CLI `--dict` on pack and `zar zstd` (extract needs the same dict; it is never stored). Dictionary *training* is out of scope, as are negative levels (rejected, locked by tests).
 
+### Does the `zar` CLI send telemetry?
+
+Only when you leave it enabled. The CLI records one anonymous usage hit per
+non-informational launch, checks GitHub for newer releases in the background,
+and forwards Warning/Error/Fatal log events to a bug-report endpoint with
+environment/error/exception details (user profile and account name are
+redacted; reports are rate-limited to 9/minute). Disable all three with
+`--no-telemetry` or `ZAR_BUG_REPORT=off`; `--help`/`--version` launches never
+send anything. The library itself never performs network I/O. Telemetry is
+best-effort and never delays a command's exit by more than a fraction of a
+second.
+
 ## Errors
 
 ### `ZArchiveReader.TryOpen` returned null — what do I do?
 
-`TryOpen` never throws; `null` means the file failed validation (bad magic/version, hash mismatch, truncated, malformed tables). Common causes:
+`TryOpen` never throws; `null` means the file failed validation (bad magic/version, size mismatch, truncated, malformed tables). Use the failure-reporting overload to see exactly which check failed:
 
-- The file is not a `.zar` at all (check for a download wrapper, e.g. HTML)
-- Truncated transfer — re-download; truncations always fail the open
-- Newer format revision (0.1.2 only is supported)
+```csharp
+using var reader = ZArchiveReader.TryOpen("game.zar", out var failure);
+if (reader == null)
+{
+    Console.WriteLine($"Rejected: {failure}"); // e.g. BadMagic, TooSmall, SectionOutOfRange
+}
+```
+
+Common causes:
+
+- The file is not a `.zar` at all (check for a download wrapper, e.g. HTML) — `BadMagic`
+- Empty, null, or invalid path characters — `InvalidPath`
+- Truncated transfer — re-download; truncations always fail the open (`TooSmall`, `LengthMismatch`, `ReadError`)
+- Newer format revision (0.1.2 only is supported) — `UnsupportedVersion`
+- Renamed/huge sections or malformed tables — `SectionOutOfRange`, `BadOffsetRecords`, `BadNameTable`, `BadFileTree`
 
 ### Flipping bytes in an archive doesn't always throw — why?
 
@@ -107,12 +135,15 @@ The archive is corrupt or the I/O failed mid-extract. Extraction lines printed b
 
 ### What is the license?
 
-MIT. The frozen reference sources it ports from (ZArchive, libzstd, zeekstd, ZarManager) are used as specification/oracle only; see [LICENSE](https://github.com/purelogiccode/ZArchiveSharp/blob/master/LICENSE).
+**MIT.** ZArchiveSharp incorporates permissively licensed components
+(ZArchive/libzstd/zeekstd/seekable-zstd), whose notices are in
+[THIRD-PARTY-NOTICES.md](https://github.com/purelogiccode/ZArchiveSharp/blob/master/THIRD-PARTY-NOTICES.md);
+see [LICENSE](https://github.com/purelogiccode/ZArchiveSharp/blob/master/LICENSE).
 
 ### How do I contribute?
 
-Open an issue or PR on the [issue tracker](https://github.com/purelogiccode/ZArchiveSharp/issues). If you touch compression logic, keep byte parity: the parity tests and goldens in `ZArchiveSharp.Tests/Goldens/` must stay green, and CI holds the line with no native toolchain installed.
+Open an issue or PR on the [issue tracker](https://github.com/purelogiccode/ZArchiveSharp/issues); contributions are accepted under the project's MIT license. If you touch compression logic, keep byte parity: the parity tests and goldens in `ZArchiveSharp.Tests/Goldens/` must stay green, and CI holds the line with no native toolchain installed.
 
 ### How are versions managed?
 
-Versions derive from git tags via MinVer (`v2.7.1`-style tags). Every push builds and tests on Ubuntu/Windows/macOS; tag pushes publish to NuGet.
+Versions derive from git tags via MinVer (`v1.0.0`-style annotated tags; `MinVerTagPrefix=v`). Every push builds and tests on Ubuntu/Windows/macOS; tag pushes publish to NuGet.

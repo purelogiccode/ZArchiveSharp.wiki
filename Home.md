@@ -21,11 +21,15 @@ Welcome to the ZArchiveSharp documentation. This guide covers everything you nee
 - **[[Benchmarks|Benchmarks]]** — Performance characteristics and optimization tips
 - **[[FAQ|FAQ]]** — Frequently asked questions and troubleshooting
 
+### Releases
+- **[Release Notes](https://github.com/purelogiccode/ZArchiveSharp/blob/master/docs/release-notes.md)** — Version history, v1.4.0 highlights, and upgrade notes
+- **[What's New in v1.4.0](https://github.com/purelogiccode/ZArchiveSharp/blob/master/WhatsNew.md)** — Full notes for the current release
+
 ---
 
 ## Overview
 
-ZArchiveSharp is a pure-C# port of the [ZArchive 0.1.2](https://github.com/unknownbrackets/ZArchive) library. It provides:
+ZArchiveSharp is a pure-C# port of the [ZArchive 0.1.2](https://github.com/Exzap/ZArchive) library. It provides:
 
 1. **Archive format** — Directory-tree archives with per-block zstd compression (64 KiB blocks)
 2. **zstd codec** — Complete RFC 8878 encoder and decoder (levels 1–22, all 9 strategies)
@@ -51,7 +55,7 @@ ZArchiveSharp produces **byte-identical output** to:
 - libzstd 1.5.7 (frozen reference)
 - zeekstd (seekable format)
 
-This is verified by 4171 tests including parity validation against native tools.
+This is verified by 4292 library tests plus 43 CLI battle tests, including parity validation against native tools.
 
 ---
 

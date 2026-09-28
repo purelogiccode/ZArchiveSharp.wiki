@@ -18,6 +18,10 @@
 - [[Benchmarks]]
 - [[FAQ]]
 
+**Releases**
+- [Release Notes](https://github.com/purelogiccode/ZArchiveSharp/blob/master/docs/release-notes.md)
+- [What's New](https://github.com/purelogiccode/ZArchiveSharp/blob/master/WhatsNew.md)
+
 **Links**
 - [Repository](https://github.com/purelogiccode/ZArchiveSharp)
 - [NuGet: ZArchiveSharp](https://www.nuget.org/packages/ZArchiveSharp)
